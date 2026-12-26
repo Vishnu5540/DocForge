@@ -56,7 +56,7 @@ def collect():
             suffix = path.suffix.lower()
             kind = ""
             if re.search(
-                r"(^|[/._-])(licen[cs]es?|copying|copyright|notices?|authors|ofl|third.party)([./_-]|$)",
+                r"(^|[/._-])(licen[cs]es?|copying|copyright|notices?|authors|ofl|third.party.notices)([./_-]|$)",
                 path.as_posix(),
                 re.IGNORECASE,
             ) and suffix not in (".py", ".pyc", ".pyd", ".so"):
@@ -80,9 +80,13 @@ def collect():
             if not kind:
                 continue
             data = Path(dist.locate_file(item)).read_bytes()
-            if kind == "native" and name in runtime and suffix != ".pyd":
-                if ".cpython-" not in path.name:
-                    print("BINARY", name, path.name)
+            if (
+                kind == "native"
+                and name in runtime
+                and suffix != ".pyd"
+                and ".cpython-" not in path.name
+            ):
+                print("BINARY", name, path.name)
             if kind == "frontend" and suffix not in (".js", ".css", ".mjs"):
                 print("ASSET", name, path.name)
             if kind == "notice":
@@ -111,7 +115,11 @@ def collect():
                 [kind, path.as_posix(), hashlib.sha256(data).hexdigest()]
             )
         if name == "streamlit":
-            print("DIST", [str(p) for p in dist.files if ".dist-info/" in str(p)])
+            text = Path("notices/streamlit/LICENSE").read_bytes()
+            dest = root / name / "LICENSE"
+            dest.parent.mkdir(exist_ok=True, parents=True)
+            dest.write_bytes(text)
+            notices += 1
         print("PACKAGE", name, dist.version, notices, native, web)
         if not license_text or re.search(r"\bA?GPL\b", license_text, re.IGNORECASE):
             issues.append(name)

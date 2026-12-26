@@ -48,6 +48,9 @@ jobs:
       - name: Notices
         if: always()
         run: python scripts/check_licenses.py
+      - name: Review pinned frontend registry declarations
+        if: always() && runner.os == 'Linux'
+        run: python scripts/frontend_review.py
       - name: Preserve third-party notices
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
