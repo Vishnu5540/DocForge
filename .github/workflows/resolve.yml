@@ -59,7 +59,7 @@ jobs:
           retention-days: 7
       - name: Stable Pillow wheels on public PyPI
         if: always()
-        run: python -m pip index versions Pillow --only-binary=:all:
+        run: "python -m pip index versions Pillow --only-binary=:all:"
       - name: Runtime audit
         if: always()
         run: python -m pip_audit -r requirements.txt
