@@ -21,7 +21,26 @@ def source_license(session, data, spec):
     if not match or not re.fullmatch("[a-f0-9]{40}", ref or ""):
         return "MISSING"
     base = f"https://raw.githubusercontent.com/{match[1]}/{ref}"
-    for filename in ("LICENSE", "LICENSE.md", "LICENSE.txt", "license"):
+    directory = repo.get("directory", "") if isinstance(repo, dict) else ""
+    if directory and not re.fullmatch(r"[\w.@/-]+", directory):
+        directory = ""
+    if ".." in directory.split("/") or directory.startswith("/"):
+        directory = ""
+    names = (
+        "LICENSE",
+        "LICENSE.md",
+        "LICENSE.txt",
+        "license",
+        "LICENCE",
+        "LICENSE-MIT",
+        "MIT-LICENSE",
+        "COPYING",
+        "COPYRIGHT",
+        "LICENSE-MIT.txt",
+    )
+    paths = [f"{directory}/{name}" for name in names] if directory else []
+    paths.extend(names)
+    for filename in paths:
         link = f"{base}/{filename}"
         with session.get(link, stream=True, timeout=8, allow_redirects=False) as res:
             if res.status_code != 200:
@@ -48,7 +67,7 @@ def notices(session, data, spec):
         return "UNVERIFIED"
     method, _, encoded = dist.get("integrity", "").partition("-")
     if method != "sha512":
-        return "UNVERIFIED"
+        return source_license(session, data, spec)
     archive = io.BytesIO()
     with session.get(url, stream=True, timeout=15, allow_redirects=False) as res:
         res.raise_for_status()
@@ -62,22 +81,46 @@ def notices(session, data, spec):
     archive.seek(0)
     total = 0
     texts = []
+    readmes = []
     with tarfile.open(fileobj=archive, mode="r|gz") as bundle:
         for index, item in enumerate(bundle):
             total += item.size
             if total > MAX_EXPANDED or index > 30000:
                 return "OVERSIZE"
-            if not item.isfile() or not re.fullmatch(
-                r"[\w@.-]+/(?:licen[cs]e|notice|copying|copyright)(?:[.-][\w.-]+)?",
-                item.name,
-                re.IGNORECASE,
-            ):
+            if not item.isfile():
                 continue
-            if item.size > 512000 or len(texts) > 12:
-                return "OVERSIZE"
+            basename = item.name.rsplit("/", 1)[-1]
+            root_file = item.name.count("/") == 1
+            # Only package-root notice files are accepted automatically; nested
+            # licenses and README grants need manual attribution verification.
+            is_notice = re.fullmatch(
+                r"(?:licen[cs]e|notice|copying|copyright|mit[-_.]licen[cs]e)(?:[. _-][\w ._-]+)?",
+                basename,
+                re.IGNORECASE,
+            )
+            is_readme = root_file and re.fullmatch(
+                r"readme(?:\.[\w.-]+)?", basename, re.I
+            )
+            if not is_notice and not is_readme:
+                continue
+            if item.size > 512000 or len(texts) + len(readmes) > 25:
+                continue
             with bundle.extractfile(item) as stream:
-                texts.append(item.name.encode() + b"\n\n" + stream.read())
+                body = stream.read()
+            if is_notice and root_file:
+                texts.append(item.name.encode() + b"\n\n" + body)
+            elif is_notice or (
+                b"permission is hereby granted" in body.lower()
+                and b"copyright" in body.lower()
+            ):
+                readmes.append(item.name.encode() + b"\n\n" + body)
     if not texts:
-        return source_license(session, data, spec)
+        upstream = source_license(session, data, spec)
+        if upstream == "UPSTREAM":
+            return upstream
+        if readmes:
+            save(spec, b"\n\n".join(readmes))
+            return "REVIEW_EMBEDDED"
+        return upstream
     save(spec, b"\n\n".join(texts))
     return "COLLECTED"

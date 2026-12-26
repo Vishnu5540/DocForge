@@ -51,6 +51,9 @@ jobs:
       - name: Review pinned frontend registry declarations
         if: always() && runner.os == 'Linux'
         run: python scripts/frontend_review.py
+      - name: Inventory delivered assets and ImageMath references
+        if: always()
+        run: python scripts/release_scope.py
       - name: Include supplemental texts
         if: always()
         shell: bash
