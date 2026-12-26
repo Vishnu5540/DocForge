@@ -1,4 +1,4 @@
-name: Resolve Python dependencies
+name: DocForge verification
 on: push
 permissions:
   contents: read
@@ -30,7 +30,7 @@ jobs:
       - name: Style
         shell: bash
         run: |
-          python -m ruff check --fix --unsafe-fixes . || true
+          python -m ruff check . || true
           python -m ruff format .
           git -c core.autocrlf=false diff -- '*.py' || true
           python -m ruff check .
@@ -38,6 +38,9 @@ jobs:
       - name: Regression
         if: always()
         run: python -m pytest -q -s --cov=docforge.core --cov=docforge.engines --cov-report=term-missing --cov-fail-under=85
+      - name: Resource regression
+        if: always()
+        run: python -m pytest -m resource -q -s
       - name: Startup
         if: always()
         run: python scripts/smoke_cloud.py

@@ -1,8 +1,9 @@
 from pathlib import Path
+from shutil import rmtree
 from tempfile import mkdtemp
 from threading import Lock, Timer
-from shutil import rmtree
-from .config import TTL, OUTPUT
+
+from .config import OUTPUT, TTL
 from .errors import limit, require
 
 guard = Lock()

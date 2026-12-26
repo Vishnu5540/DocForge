@@ -6,10 +6,12 @@ import uuid
 from dataclasses import asdict
 from pathlib import Path
 from threading import Lock
+
 import psutil
+
 from . import storage
-from .contracts import JobResult, Artifact
 from .config import MIB, TEMP
+from .contracts import Artifact, JobResult
 from .errors import BusyError, ProcessingTimeoutError, ValidationError, limit
 from .names import safe
 from .resources import memory
@@ -45,13 +47,13 @@ def run(uploads, sources, options, mode="process", timeout=None):
                     )
             stream.seek(0)
             files.append(
-                dict(
-                    id=index,
-                    name=name,
-                    path=str(path),
-                    size=path.stat().st_size,
-                    kind=kind,
-                )
+                {
+                    "id": index,
+                    "name": name,
+                    "path": str(path),
+                    "size": path.stat().st_size,
+                    "kind": kind,
+                }
             )
         request = json.dumps(
             [
@@ -93,14 +95,14 @@ def run(uploads, sources, options, mode="process", timeout=None):
             for a in data.pop("artifacts")
         ]
         result = JobResult(**data, artifacts=items)
-        result.metrics = dict(
-            baseline=baseline,
-            peak=peak,
-            cgroup=cgroup,
-            disk=disk,
-            seconds=round(time.monotonic() - start, 3),
-            output=sum(a.size for a in items),
-        )
+        result.metrics = {
+            "baseline": baseline,
+            "peak": peak,
+            "cgroup": cgroup,
+            "disk": disk,
+            "seconds": round(time.monotonic() - start, 3),
+            "output": sum(a.size for a in items),
+        }
         if items:
             storage.retain(root, items)
             for p in root.iterdir():
@@ -110,7 +112,7 @@ def run(uploads, sources, options, mode="process", timeout=None):
         return result
     except ValidationError:
         raise
-    except Exception:
+    except Exception:  # noqa: BLE001 - sanitize unexpected faults at the process boundary
         return JobResult(
             "failed",
             warnings=[

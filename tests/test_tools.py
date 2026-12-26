@@ -1,16 +1,18 @@
 from io import BytesIO
 from zipfile import ZipFile
-import pytest
+
 import openpyxl
+import pytest
+
 from docforge.core import jobs, storage
-from docforge.core.session import invalidate
-from docforge.core.contracts import Source, Combine, Clean, Compare, InputFile
+from docforge.core.contracts import Clean, Combine, Compare, InputFile, Source
 from docforge.core.errors import (
-    ValidationError,
     BusyError,
     ProcessingTimeoutError,
     ResourceLimitError,
+    ValidationError,
 )
+from docforge.core.session import invalidate
 from docforge.engines.tabular.reader import execute
 
 
@@ -25,7 +27,8 @@ def excel(value="002"):
     return stream.getvalue()
 
 
-def direct(root, data, o=Combine(), sources=None, mode="process"):
+def direct(root, data, o=None, sources=None, mode="process"):
+    o = o or Combine()
     files = []
     for i, x in enumerate(data):
         kind = "xlsx" if isinstance(x, bytes) else "csv"
@@ -153,7 +156,7 @@ def test_jobs():
         r = jobs.run(data, [Source()], Combine())
         print("small", r.metrics)
         assert r.status == "success"
-        state = dict(result=r)
+        state = {"result": r}
         invalidate({}, 1)
         assert r.artifacts[0].path.exists()
         invalidate(state, 2)

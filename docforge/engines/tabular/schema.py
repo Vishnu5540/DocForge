@@ -1,4 +1,4 @@
-from docforge.core.errors import require, limit
+from docforge.core.errors import limit, require
 
 
 def norm(value):

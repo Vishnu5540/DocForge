@@ -4,7 +4,8 @@ import tempfile
 import uuid
 from dataclasses import asdict
 from pathlib import Path
-from .contracts import InputFile, Source, Combine, Clean, Compare, JobResult
+
+from .contracts import Clean, Combine, Compare, InputFile, JobResult, Source
 from .errors import ValidationError
 
 
@@ -23,7 +24,7 @@ def main(root):
         )
     except ValidationError as exc:
         result = JobResult("rejected", warnings=[exc.code + " · " + str(exc)])
-    except Exception:
+    except Exception:  # noqa: BLE001 - sanitize unexpected faults at the process boundary
         result = JobResult(
             "failed", warnings=["Check your export. Reference " + uuid.uuid4().hex[:10]]
         )

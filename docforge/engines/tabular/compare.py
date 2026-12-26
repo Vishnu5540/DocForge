@@ -1,7 +1,9 @@
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
-from .schema import empty, unique
+
 from docforge.core.errors import require
+
+from .schema import empty, unique
 
 title = "comparison"
 
@@ -62,6 +64,7 @@ def process(tables, names, o, r, write):
         seen = set()
         for k in names:
             if k not in t.names:
+                r.warnings.append(f"File {t.file.id + 1} lacks column {k[:100]}")
                 issue(t, None, "Missing column · " + k)
         for n, row in t.data():
             record = dict(zip(t.names, row))

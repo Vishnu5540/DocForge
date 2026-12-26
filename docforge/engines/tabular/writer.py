@@ -1,16 +1,17 @@
 import csv
-from contextlib import contextmanager, ExitStack
+from contextlib import ExitStack, contextmanager
 from datetime import date, time, timedelta
 from decimal import Decimal
-from docforge.core.contracts import Artifact
+
 from docforge.core.config import OUTPUT
+from docforge.core.contracts import Artifact
 from docforge.core.errors import limit, require
 
 
 @contextmanager
 def export(root, title, result, preview, include_csv):
-    import xlsxwriter
     import openpyxl
+    import xlsxwriter
 
     path = root / ("docforge_" + title + ".xlsx")
     sheets = {}
@@ -20,19 +21,19 @@ def export(root, title, result, preview, include_csv):
             book = stack.enter_context(
                 xlsxwriter.Workbook(
                     str(path),
-                    dict(
-                        tmpdir=str(root),
-                        constant_memory=True,
-                        strings_to_formulas=False,
-                        strings_to_urls=False,
-                    ),
+                    {
+                        "tmpdir": str(root),
+                        "constant_memory": True,
+                        "strings_to_formulas": False,
+                        "strings_to_urls": False,
+                    },
                 )
             )
             head = book.add_format(
-                dict(bold=True, font_color="white", bg_color="#192D52")
+                {"bold": True, "font_color": "white", "bg_color": "#192D52"}
             )
-            changed = book.add_format(dict(bg_color="#FFE6A0"))
-            dates = book.add_format(dict(num_format="yyyy-mm-dd hh:mm:ss.000"))
+            changed = book.add_format({"bg_color": "#FFE6A0"})
+            dates = book.add_format({"num_format": "yyyy-mm-dd hh:mm:ss.000"})
             if include_csv:
                 target = path.with_suffix(".csv")
                 writer = csv.writer(

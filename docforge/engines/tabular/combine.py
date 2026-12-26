@@ -1,5 +1,6 @@
-from .schema import unique
 from docforge.core.errors import limit
+
+from .schema import unique
 
 title = "combined"
 

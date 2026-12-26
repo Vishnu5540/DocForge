@@ -1,20 +1,23 @@
 import csv
 import re
 from dataclasses import dataclass
-from zipfile import BadZipFile
 from xml.etree.ElementTree import ParseError
+from zipfile import BadZipFile
+
 from defusedxml.common import DefusedXmlException
-from docforge.core.config import ROWS, COLS, CELLS
-from docforge.core.contracts import Combine, Clean, Compare, JobResult
-from docforge.core.errors import limit, require, ValidationError, ResourceLimitError
+
+from docforge.core.config import CELLS, COLS, ROWS
+from docforge.core.contracts import Clean, Combine, Compare, InputFile, JobResult, Source
+from docforge.core.errors import ResourceLimitError, ValidationError, limit, require
 from docforge.core.validate import workbook
-from .schema import mapped, align
+
+from .schema import align, mapped
 
 
 @dataclass
 class Table:
-    file: object
-    spec: object
+    file: InputFile
+    spec: Source
     sheets: tuple = ()
     names: tuple = ()
     count: int = 0
@@ -26,6 +29,11 @@ class Table:
                 s.encoding in ("utf-8-sig", "cp1252", "utf-16")
                 and s.delimiter in (",", ";", "\t", "|")
             )
+            with f.path.open("rb") as raw:
+                require(
+                    not raw.read(8).startswith((b"PK\x03\x04", b"%PDF-", b"\xd0\xcf")),
+                    "Export a plain CSV or choose an XLSX file.",
+                )
             csv.field_size_limit(32767)
             with f.path.open(encoding=s.encoding, newline="") as stream:
                 self.sheets = ("CSV",)
@@ -107,7 +115,7 @@ class Table:
 
 
 def execute(files, sources, options, mode):
-    from . import combine, clean, compare
+    from . import clean, combine, compare
     from .writer import export
 
     result = JobResult()
@@ -141,14 +149,14 @@ def execute(files, sources, options, mode):
             if mode == "inspect":
                 limit(sum(map(len, header)) <= 16000)
                 result.preview.append(
-                    dict(
-                        id=file.id,
-                        name=file.name,
-                        sheets=t.sheets,
-                        header=header,
-                        rows=t.count,
-                        sample=sample,
-                    )
+                    {
+                        "id": file.id,
+                        "name": file.name,
+                        "sheets": t.sheets,
+                        "header": header,
+                        "rows": t.count,
+                        "sample": sample,
+                    }
                 )
             else:
                 t.names = mapped(header, s)

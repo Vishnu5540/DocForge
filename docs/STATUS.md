@@ -1,3 +1,7 @@
-# Phase 0 in progress
+# Phase 1 in progress
 
-[Resolution run](https://github.com/Vishnu5540/DocForge/actions/runs/51931217048) at 8eb6aa9 installed binary wheels on both Python 3.12 platforms. Both pip checks passed on both platforms. Runtime audit failed on Pillow 13.0.0 (CVE-2026-137940). Dev audit did not run. No release pending remediation. Locks from pip freeze, unhashed. Tests and measurements pending.
+Branch codex/docforge-p0-p1. No release. Python 3.12 installation and pip check passed on Ubuntu and Windows. Locks from pip freeze on each platform (8eb6aa9), no hashes.
+
+[Engine checks at b8533ff](https://github.com/Vishnu5540/DocForge/actions/runs/51931949789) passed 18 tests per platform with 91% coverage. Ubuntu 55 files took 0.294 s with peak 129331200 bytes. Windows took 0.485 s with peak 107819008 bytes. CI failed lint and Pillow CVE-2026-137940 on both locks.
+
+[UI checks at 9477bf5](https://github.com/Vishnu5540/DocForge/actions/runs/51932163679) exposed a relative AppTest path failure on Ubuntu. Startup health passed. Rerun after path and lint fixes. Verify license texts and wait for a patched Pillow before release.

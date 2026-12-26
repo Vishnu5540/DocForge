@@ -1,8 +1,10 @@
+import re
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
-import re
-from .schema import empty
+
 from docforge.core.errors import require
+
+from .schema import empty
 
 title = "cleaned"
 
