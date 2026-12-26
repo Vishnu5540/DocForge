@@ -25,6 +25,10 @@ try:
             time.sleep(0.5)
     else:
         raise RuntimeError("Streamlit did not start")
+    if sys.platform == "linux":
+        from browser_smoke import check
+
+        check()
 finally:
     proc.terminate()
     proc.wait(timeout=10)

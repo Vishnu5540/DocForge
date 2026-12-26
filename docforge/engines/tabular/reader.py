@@ -7,7 +7,14 @@ from zipfile import BadZipFile
 from defusedxml.common import DefusedXmlException
 
 from docforge.core.config import CELLS, COLS, ROWS
-from docforge.core.contracts import Clean, Combine, Compare, InputFile, JobResult, Source
+from docforge.core.contracts import (
+    Clean,
+    Combine,
+    Compare,
+    InputFile,
+    JobResult,
+    Source,
+)
 from docforge.core.errors import ResourceLimitError, ValidationError, limit, require
 from docforge.core.validate import workbook
 
