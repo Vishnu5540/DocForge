@@ -105,9 +105,11 @@ def notices(session, data, spec):
             is_readme = root_file and re.fullmatch(
                 r"readme(?:\.[\w.-]+)?", basename, re.IGNORECASE
             )
+            sampled = None
             if investigate and item.size < 300000 and len(credits) < 20:
                 with bundle.extractfile(item) as source:
-                    lines = source.read().decode(errors="ignore").splitlines()
+                    sampled = source.read()
+                    lines = sampled.decode(errors="ignore").splitlines()
                     for line in lines:
                         if len(line) <= 250 and re.search(
                             r"copyright|©|^\s*(?:\*|//)?\s*\(c\)|@author",
@@ -119,8 +121,10 @@ def notices(session, data, spec):
                 continue
             if item.size > 512000 or len(texts) + len(readmes) > 25:
                 continue
-            with bundle.extractfile(item) as stream:
-                body = stream.read()
+            body = sampled
+            if body is None:
+                with bundle.extractfile(item) as stream:
+                    body = stream.read()
             if is_notice and root_file:
                 texts.append(item.name.encode() + b"\n\n" + body)
             elif is_notice or (
@@ -131,10 +135,12 @@ def notices(session, data, spec):
     if investigate:
         record = [
             spec,
-            data.get("author"),
+            data["author"].get("name")
+            if isinstance(data.get("author"), dict)
+            else None,
             data.get("repository"),
             data.get("gitHead"),
-            sorted(credits)[:12],
+            [re.sub(r"<[^>]*@[^>]*>", "", line) for line in sorted(credits)[:20]],
             dist["integrity"],
         ]
         print("PROVENANCE", json.dumps(record))
