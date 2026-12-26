@@ -1,12 +1,31 @@
-# DocForge · Phase 0 and Phase 1
+# Release hardening 002 · Draft PR #1
 
-**Draft checkpoint. Release blocked.** [PR #1](https://github.com/Vishnu5540/DocForge/pull/1) on codex/docforge-p0-p1. [Tested source efd81ba](https://github.com/Vishnu5540/DocForge/commit/efd81ba360c716ed8b10979ab9eb2f78ac8a2f9f). The subsequent evidence commit changes documentation only.
+**Hold release.** [PR #1](https://github.com/Vishnu5540/DocForge/pull/1) on codex/docforge-p0-p1 remains unmerged and undeployed. [Tested implementation 5371d3f07d6be9ced60fdf1b937d94b33be4407b](https://github.com/Vishnu5540/DocForge/commit/5371d3f07d6be9ced60fdf1b937d94b33be4407b) follows the previous evidence commit 4e9ab93. A documentation-only commit records the results. No Phase 2 work or runtime dependency changes.
 
-## Implemented
+## Results
 
-Python 3.12 platform locks, admission controls, isolated worker, scoped temporary storage, validation, bounded previews, synthetic inputs and Streamlit pages for Combine, Clean and Compare. Original data stays unchanged. Tests reopen exports and check values, schema, row provenance, audit counts, injection handling and comparison formatting. No later tools, offline installer, public license or deployment.
+[Python 3.12 matrix](https://github.com/Vishnu5540/DocForge/actions/runs/51979679230) · [test scope](TEST_MATRIX.md) · [benchmarks](PERFORMANCE.md) · [third-party review](../THIRD_PARTY_LICENSES.md).
 
-## Verification
+Runner | Full pytest | Core and engines | Resource subset | Smoke
+---|---|---|---|---
+[Ubuntu 26.04](https://github.com/Vishnu5540/DocForge/actions/runs/51979679230/job/160713011205) | 46 passed in 14.36 s | 93% | 12 passed in 8.04 s | Health, Chrome at requested widths 1280 and 390
+[Windows 2025](https://github.com/Vishnu5540/DocForge/actions/runs/51979679230/job/160713010895) | 46 passed in 21.46 s | 93% | 12 passed in 10.82 s | Health
+
+No unexpected skips. The resource rerun repeats tests in the full suite. The locked installs, pip checks, import checks, Ruff, regression, resource subset, Streamlit health, package inventory and applicable frontend checks passed. The overall workflow is red. Each platform failed the runtime audit, development audit and distribution check.
+
+## Changes verified
+
+* Reject invalid and conflicting XLSX cell references before openpyxl can overwrite or relocate data. Fail closed on I/O failures. Invalid source records can be omitted only by explicit Combine consent.
+* Mark partial exports in both filenames, the UI and workbook summary. Harden CSV escaping for invisible prefixes. Preserve exact fixed-point text on small decimal conversions. Keep nonfinite text out of tolerance arithmetic. Suppress reconciliation totals when duplicate keys make matching ambiguous.
+* Apply deadlines while staging, before launch and on exit. Reject nonzero worker exits. Reap aborted workers and check available memory and disk again at completion. Cancel reset timers. Retain the storage reservation and schedule another cleanup attempt if a file is still locked. Timer cleanup assumes a live process.
+
+## Release gates and next actions
+
+1. **Security blocked.** Both installed Streamlit 1.69.0 wheels declare `pillow<14,>=9.2.0` unconditionally. Altair's additional edge is for its documentation extra. Removing Pillow breaks the required Streamlit dependency graph. Both runners queried stable compatible wheels with `python -m pip index versions Pillow --only-binary=:all:`. Latest and installed were 13.0.0. The [reviewed advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) lists all versions through 13.0.0 as affected with no patched version at review. The issue affects ImageMath integer division and modulo. The MVP does not invoke those operations. No exemption, downgrade or patch was applied. Recheck the advisory and PyPI before changing pins. Once a verified stable fix is available, resolve on both platforms and repeat the complete workflow.
+2. **Distribution blocked.** Review GCC runtime exception terms against the project's no-GPL rule, Windows runtime redistribution, certifi and 58 frontend attribution gaps in the linked inventory. Require supportable license terms and a complete notice set for the delivered assets. CI records possible dependency matches conservatively.
+3. **Hosting unverified.** [Deployment instructions](DEPLOYMENT.md) remain conditional on owner authorization. Validate real multi-browser contention, capacity, retention and cancellation on an approved host. No public deployment, licensing decision or launch was made.
+
+## Prior checkpoint · historical only
 
 [Workflow 51932970169](https://github.com/Vishnu5540/DocForge/actions/runs/51932970169) used fresh standard hosted runners. Full regression includes resource tests. The separate resource command repeats a subset. [Test boundaries](TEST_MATRIX.md) and [capacity measurements](PERFORMANCE.md).
 
@@ -29,12 +48,3 @@ python -m pip_audit -r requirements.txt
 python -m pip_audit -r requirements-dev.txt
 ```
 
-## Remaining gates
-
-1. Pillow 13.0.0 is a Streamlit dependency. [CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) concerns ImageMath arithmetic. No patched version listed at review. The spreadsheet engines do not call ImageMath. Keep audits blocking. Resolve a patched stable wheel on both platforms when available and rerun the entire matrix.
-2. [Wheel metadata](../THIRD_PARTY_LICENSES.md) is preliminary. Complete native and frontend notice review and collect required texts before distribution. Confirm original licensing with the owner. Locks are exact, without hashes.
-3. Validate actual hosting capacity and multi-client behavior after authorization. CI samples do not establish worst-case memory safety. See [deployment checklist](DEPLOYMENT.md). No deployment performed.
-
-## Earlier runs
-
-[Resolution](https://github.com/Vishnu5540/DocForge/actions/runs/51931217048) used pip freeze on each platform after binary installs. Both runtime lists matched. Windows tooling added colorama. [Initial UI run](https://github.com/Vishnu5540/DocForge/actions/runs/51932163679) identified an AppTest path issue. [Subsequent regression](https://github.com/Vishnu5540/DocForge/actions/runs/51932577981) confirmed the fix. [Expanded profiling](https://github.com/Vishnu5540/DocForge/actions/runs/51932756659) exposed a lint finding in the license script, fixed in the tested revision.

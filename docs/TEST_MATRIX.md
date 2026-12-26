@@ -11,8 +11,21 @@ The push workflow uses read-only repository permissions, Python 3.12 and standar
 | scripts/smoke_cloud.py | Loopback server health on both runners, ChromeDriver home content at two requested window widths on Ubuntu |
 | scripts/check_licenses.py | Installed package declarations against the lock. This cannot establish the complete licensing of vendored source or native libraries. |
 
+## Release hardening 002
+
+[Full matrix](https://github.com/Vishnu5540/DocForge/actions/runs/51979679230) · 5371d3f07d6be9ced60fdf1b937d94b33be4407b. Both jobs install the existing exact Python 3.12 wheel locks. Run results are recorded in [STATUS](STATUS.md).
+
+| Added coverage | Expected behavior |
+| --- | --- |
+| XLSX coordinates | Duplicate or out-of-order cells, incorrect row, zero row, range in a cell address and excessive column all reject |
+| Atomicity and partial mode | Reject ragged rows by default and all-invalid batches even with consent. Under explicit partial mode, show a warning, mark both filenames, reconcile one accepted multiline record and identify the skipped file in Issues |
+| Safe output | Prefix invisible-character formula candidates in CSV and keep cleaned and modified cells literal in XLSX |
+| Reconciliation | Duplicate normalized composite keys on either side block preview and export without classification totals. Preserve tiny fixed-point decimals and handle nonfinite or excessive numeric text |
+| tests/test_worker_boundaries.py | Two overlapping requests, cancellation of discarded timers, retry registration on locked directories, actual child timeout, simulated RSS abort and abnormal exit, lock release, no leaked child PID or exception text |
+| License and advisory gates | Inspect platform inventories, stable wheel availability, Streamlit dependency metadata and registry declarations. Compare the frontend snapshot with the package source notices. Run both pip audits without exclusions. Report distribution holds separately |
+
 ## Evidence boundaries
 
-Tests check representative synthetic files. They do not attest to fidelity on all Excel producers. The browser smoke tests check text, not screenshots, keyboard navigation, downloads or exact CSS viewport widths. The busy test holds the admission lock and the session test uses distinct state objects. Actual concurrent browsers, adversarial scheduling and crash recovery still require hosted testing. The suite does not reproduce host OOM, sustained load, real cgroup throttling, a 2-million-cell worst case or an offline installation.
+Tests check representative synthetic files. They do not attest to fidelity on all Excel producers. The browser smoke tests check text, not screenshots, keyboard navigation, downloads or exact CSS viewport widths. Concurrency is exercised with two threads and separate session states, including one request held in input staging. Actual concurrent browsers, adversarial scheduling and crash recovery still require hosted testing. The suite does not reproduce host OOM, sustained load, real cgroup throttling, a 2-million-cell worst case or an offline installation.
 
 Use the exact commands in the [workflow](../.github/workflows/resolve.yml) in cloud CI. A passing regression step does not override a failing audit.
