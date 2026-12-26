@@ -21,20 +21,6 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.12"
-      - name: Probe candidate notice evidence
-        if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          python -m pip install --only-binary=:all: -r requirements.txt
-          python - <<'PY'
-          import sys
-          sys.path.insert(0, "scripts")
-          from frontend_review import lookup
-          from concurrent.futures import ThreadPoolExecutor
-          from pathlib import Path
-          with ThreadPoolExecutor(4) as pool:
-              list(pool.map(lookup, Path("notices/streamlit/task003-candidates.txt").read_text().splitlines()))
-          PY
       - name: Locked install
         shell: bash
         run: |
@@ -68,6 +54,11 @@ jobs:
       - name: Inventory delivered assets and ImageMath references
         if: always()
         run: python scripts/release_scope.py
+      - name: Verify unmodified NumPy for Linux server execution
+        if: always() && runner.os == 'Linux'
+        run: |
+          python -m pip download --only-binary=:all: --no-deps --index-url https://pypi.org/simple --dest wheel-input numpy==2.5.5
+          python scripts/verify_numpy.py
       - name: Include supplemental texts
         if: always()
         shell: bash
