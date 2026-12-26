@@ -47,3 +47,7 @@ The CI review collects exact installed Streamlit static-file path/hash/size, nat
 
 Collected means a package-root or pinned upstream notice was retrieved, not approval of the complete hosted release. Embedded files need manual attribution verification; no source maps or browser samples establish candidate exclusion. CI artifacts are time-limited; reproduce from the locked environment and retain reviewed notices before publishing. No signed distribution approval, deployment, or owner policy amendment.
 
+
+## Follow-up CI — verified corrected revision
+
+[Run 51982072016](https://github.com/Vishnu5540/DocForge/actions/runs/51982072016) at `3e9acc69408c1c6f5545a417c66ae498d24d34eb` completed on both runners. Locked installs, Ruff lint/format, 46 regression tests (92.64% coverage), 12 resource tests, startup, inventory and notice artifact generation passed. Ubuntu regression 12.26 s / resource 6.47 s; Windows regression 11.80 s / resource 5.85 s. Both runtime and tooling audits failed on Pillow 13.0.0 CVE-2026-137940 and both distribution gates failed. Ubuntu reproduced the 6 collected, 11 embedded and 41 missing candidate results; both reproduced 281 static files with no source maps and no direct ImageMath references. No release gate bypassed. This evidence-only Markdown update does not trigger a new CI run under the existing paths-ignore policy.
