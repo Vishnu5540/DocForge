@@ -1,0 +1,13 @@
+[server]
+maxUploadSize = 25
+enableXsrfProtection = true
+enableCORS = true
+[browser]
+gatherUsageStats = false
+[client]
+showErrorDetails = "none"
+[theme]
+base = "light"
+primaryColor = "#4338CA"
+textColor = "#142344"
+secondaryBackgroundColor = "#F1F4FA"

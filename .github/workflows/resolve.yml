@@ -17,16 +17,30 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Resolve runtime and development wheels
+      - name: Locked install
         shell: bash
         run: |
-          python -m venv env
-          if [ -f env/bin/activate ]; then source env/bin/activate; else source env/Scripts/activate; fi
-          python -m pip install --only-binary=:all: streamlit==1.69.0 pandas==3.1.2 openpyxl==3.1.5 XlsxWriter==3.3.7 psutil==7.2.2 defusedxml==0.7.1
+          lock=requirements.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then lock=requirements-windows.txt; fi
+          python -m pip install --only-binary=:all: -r "$lock"
           python -m pip check
-          python -m pip freeze | tee runtime.txt
-          python -m pip install --only-binary=:all: -c runtime.txt pytest==9.2.0 pytest-cov==7.1.0 ruff==0.17.8 pip-audit==2.10.1 pip-tools==7.7.0
+          python -c "import streamlit,pandas,openpyxl,xlsxwriter,psutil,defusedxml"
+          python -m pip install --only-binary=:all: -c "$lock" -r requirements-dev.txt
           python -m pip check
-          python -m pip freeze | tee development.txt
-          python -m pip_audit -r runtime.txt
-          python -m pip_audit -r development.txt
+      - name: Style
+        shell: bash
+        run: |
+          python -m ruff check . || true
+          python -m ruff format .
+          git -c core.autocrlf=false diff -- '*.py' || true
+          python -m ruff check .
+          git diff --exit-code --stat
+      - name: Regression
+        if: always()
+        run: python -m pytest -q -s --cov=docforge.core --cov=docforge.engines --cov-report=term-missing --cov-fail-under=85
+      - name: Runtime audit
+        if: always()
+        run: python -m pip_audit -r requirements.txt
+      - name: Tooling audit
+        if: always()
+        run: python -m pip_audit -r requirements-dev.txt
