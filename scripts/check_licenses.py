@@ -114,8 +114,8 @@ def collect():
             row["files"].append(
                 [kind, path.as_posix(), hashlib.sha256(data).hexdigest()]
             )
-        if name == "streamlit":
-            text = Path("notices/streamlit/LICENSE").read_bytes()
+        if name in {"streamlit", "packageurl-python"}:
+            text = (Path("notices") / name / "LICENSE").read_bytes()
             dest = root / name / "LICENSE"
             dest.parent.mkdir(exist_ok=True, parents=True)
             dest.write_bytes(text)

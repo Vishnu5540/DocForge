@@ -73,3 +73,8 @@ jobs:
       - name: Tooling audit
         if: always()
         run: python -m pip_audit -r requirements-dev.txt
+      - name: Check distribution holds
+        if: always()
+        shell: bash
+        run: |
+          python scripts/distribution_gate.py

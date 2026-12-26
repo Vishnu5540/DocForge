@@ -1,4 +1,4 @@
-"""Fetch public license declarations only. No npm installs or lifecycle hooks."""
+"""Read public declarations and notices without installing frontend packages."""
 
 import json
 import re
@@ -29,7 +29,11 @@ def lookup(spec):
         value = data.get("license") or data.get("licenses")
         if isinstance(value, dict):
             value = value.get("type")
-        return str(value or "UNDECLARED"), notices(local.session, data, spec)
+        try:
+            status = notices(local.session, data, spec)
+        except requests.RequestException:
+            status = "UNAVAILABLE"
+        return str(value or "UNDECLARED"), status
     except (requests.RequestException, tarfile.TarError, EOFError):
         return "UNAVAILABLE", "UNAVAILABLE"
 
