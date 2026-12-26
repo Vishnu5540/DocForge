@@ -56,7 +56,7 @@ def source_license(session, data, spec):
 
 def save(spec, body):
     dest = Path("wheel-review/frontend-texts")
-    dest.mkdir(exist_ok=True)
+    dest.mkdir(parents=True, exist_ok=True)
     (dest / (spec.replace("/", "__") + ".txt")).write_bytes(body)
 
 

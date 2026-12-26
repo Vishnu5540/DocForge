@@ -12,6 +12,20 @@ import requests
 VERSION = "2.5.5"
 LICENSE = "GPL-3.0-or-later WITH GCC-exception-3.1"
 ROOT = Path("wheel-review")
+WHEEL_SHA = "704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507"
+TERMS_SHA = "8c3433f4b8b93e30a2b54a376ef8d0576a3e1e8d14b14eb288da0a75e0c99627"
+
+
+def approved(record):
+    return (
+        record.get("scope") == "linux-server-execution-only"
+        and record.get("version") == VERSION
+        and record.get("license") == LICENSE
+        and record.get("sha256") == WHEEL_SHA
+        and record.get("license_sha256") == TERMS_SHA
+        and record.get("verified_files") == 923
+        and len(record.get("native", {})) == 20
+    )
 
 
 def digest(data):
@@ -83,6 +97,8 @@ def verify():
         "license_sha256": files[license_path],
         "scope": "linux-server-execution-only",
     }
+    if not approved(evidence):
+        raise ValueError("Wheel outside approved execution scope")
     (ROOT / "numpy-server.json").write_text(json.dumps(evidence, indent=2))
     print("NUMPY VERIFIED", path.name, expected, len(files), len(native))
     print("NUMPY LICENSE", files[license_path])
