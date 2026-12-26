@@ -99,7 +99,7 @@ def notices(session, data, spec):
                 re.IGNORECASE,
             )
             is_readme = root_file and re.fullmatch(
-                r"readme(?:\.[\w.-]+)?", basename, re.I
+                r"readme(?:\.[\w.-]+)?", basename, re.IGNORECASE
             )
             if not is_notice and not is_readme:
                 continue

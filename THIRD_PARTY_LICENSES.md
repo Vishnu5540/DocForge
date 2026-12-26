@@ -1,3 +1,9 @@
+# Task 003 · scoped update
+
+**Distribution remains blocked.** [Measured asset inventory, candidate-level outcomes and release gates](docs/RELEASE_REVIEW_003.md). Ubuntu collected 881/933 potential frontend notice sets; 11 embedded/manual review and 41 missing remain, for 52 unresolved. Neither source-map absence nor partial browser journeys prove a package is not served. Windows VC-runtime redistribution belongs to a future standalone packaging review, not Linux hosting; the existing gate remains active. NumPy GCC runtime exception policy and hosted browser notices require review. The following Task 002 section is historical.
+
+---
+
 # Third-party review · Task 002
 
 **Distribution is blocked.** The following inventory covers the exact Python 3.12 locks, the files installed on the two CI runners and a conservative list of possible Streamlit frontend dependencies. The source repository does not ship a Python environment. A hosted app still sends browser code and fonts to users. A future Windows bundle would also redistribute binaries. Neither distribution has been approved.

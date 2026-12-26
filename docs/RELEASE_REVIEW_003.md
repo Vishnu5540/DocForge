@@ -27,4 +27,23 @@ The CI review collects exact installed Streamlit static-file path/hash/size, nat
 2. Review actual potentially served JS/CSS/font assets and candidate notices, retain full applicable texts and provide web attribution/source links. Without reliable bundle provenance, conservative candidates remain open. Review certifi/GCC policy, verify hosted provider terms; Windows redistributable packaging is separately deferred, not cleared.
 3. Owner approval for core license and hosted validation; no deployment until security/distribution gates satisfied. Test real host capacity/concurrency and user workflows only after authorization.
 
-CI evidence for this task will be recorded after the workflow completes. Historical Task 002 details remain in `docs/STATUS.md` and `THIRD_PARTY_LICENSES.md`.
+## Measured Task 003 evidence (2026-12-26)
+
+[CI run 51981460952](https://github.com/Vishnu5540/DocForge/actions/runs/51981460952) at `e5f01dfc5d4ddcc43f148186db2fb2dc9c64c100`. Both platforms passed 46 regression tests (93% rounded core/engine coverage) and 12 resource tests, locked installation, startup and inventory collection. Ubuntu Chrome browser journeys passed. Initial lint failed on a regex alias; the follow-up commit corrects it and requires rerun. Both runtime/tooling security audits and distribution gates remained blocking.
+
+- Installed Streamlit wheel: **281 static files on each platform**, including 238 JS, 3 CSS, 26 WOFF2, 10 PNG and one each of HTML, JSON, GIF and SVG. No source maps present. Exact SHA-256, sizes and paths are in the CI release-scope artifact. This is the potentially served installed static inventory, not a module-level bill of materials.
+- Ubuntu browser samples: home 28 observed static paths; Combine, Clean and Compare empty workspaces 36 each. No exclusion claims from these samples.
+- Installed native file counts: Linux 136, Windows 116. By package (Linux/Windows): charset-normalizer 2/2, markupsafe 1/1, NumPy 20/21, pandas 45/46, Pillow 26/8, protobuf 1/1, psutil 1/1, PyArrow 38/34, rpds-py 1/1, websockets 1/1. These are inventory file counts, not an independently verified executable dependency graph or bundle.
+- No direct ImageMath/_imagingmath references reported in scanned DocForge or installed runtime Python sources outside Pillow itself on either runner. No proof of unreachability; no vulnerability suppression. Compatible stable Pillow installed/latest 13.0.0 on both.
+- Ubuntu frontend collection: 881 collected notices of 933 candidates, 11 embedded/manual-review and 41 missing (52 unresolved; six newly collected). Windows does not repeat the npm collection.
+
+### Prior 58 candidate outcomes
+
+**COLLECTED (6):** `@types/d3-scale@3.3.5`, `@types/d3-time@2.1.4`, `@types/d3@3.5.53`, `@types/node@24.19.5`, `@types/pako@1.0.7`, `@types/unist@2.0.11`.
+
+**REVIEW_EMBEDDED (11):** `@emotion-icons/material-outlined@3.14.0`, `@emotion-icons/material-rounded@3.14.0`, `@icons/material@0.2.4`, `agent-base@6.0.2`, `csscolorparser@1.0.3`, `https-proxy-agent@5.0.1`, `is-mobile@5.0.0`, `isarray@0.0.1`, `isarray@1.0.0`, `murmurhash-js@1.0.0`, `splaytree@3.2.4`.
+
+**MISSING (41):** `@choojs/findup@0.2.1`, `@emotion-icons/emotion-icon@4.1.0`, `@emotion-icons/open-iconic@3.14.0`, `@mapbox/unitbezier@0.0.0`, `@toast-ui/editor@3.2.2`, `@toast-ui/react-editor@3.2.3`, `abs-svg-path@0.1.1`, `array-bounds@1.0.1`, `array-normalize@1.1.4`, `bitmap-sdf@1.0.4`, `brotli@1.3.3`, `cartocolor@5.0.2`, `client-only@0.0.1`, `color-alpha@1.1.3`, `color-id@1.1.0`, `color-normalize@1.5.2`, `color-rgba@2.4.0`, `cuint@0.2.2`, `detect-kerning@2.1.2`, `font-measure@1.2.2`, `format@0.2.2`, `gl-util@3.1.3`, `glslify-deps@1.3.2`, `has-hover@1.0.1`, `highlightjs-vue@1.0.0`, `is-svg-path@1.0.2`, `lz4js@0.2.0`, `native-promise-only@0.8.1`, `pick-by-alias@1.2.0`, `quadbin@0.4.2`, `react-easy-swipe@0.0.21`, `rehype-katex@7.0.1`, `remark-math@6.0.0`, `string-split-by@1.0.0`, `svg-path-bounds@1.0.2`, `update-diff@1.1.0`, `use-composed-ref@1.3.0`, `use-latest@1.2.1`, `viewport-mercator-project@7.0.4`, `weak-map@1.0.8`, `zstd-codec@0.1.5`.
+
+Collected means a package-root or pinned upstream notice was retrieved, not approval of the complete hosted release. Embedded files need manual attribution verification; no source maps or browser samples establish candidate exclusion. CI artifacts are time-limited; reproduce from the locked environment and retain reviewed notices before publishing. No signed distribution approval, deployment, or owner policy amendment.
+

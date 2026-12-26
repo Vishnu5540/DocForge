@@ -1,3 +1,9 @@
+# Release readiness · Task 003
+
+**Hold release.** [Draft PR #1](https://github.com/Vishnu5540/DocForge/pull/1); [review and actual evidence](RELEASE_REVIEW_003.md); [CI](https://github.com/Vishnu5540/DocForge/actions/runs/51981460952). Both platforms passed 46 tests, 93% rounded coverage and 12 resource tests. Initial lint failed on a regex alias, corrected in the evidence commit; follow-up CI required. Pillow remains unpatched at 13.0.0, both audits and distribution gates remain blocking. Frontend notice gap reduced from 58 to 52 (six collected, eleven embedded/manual review, 41 missing). No dependency changes, merge, deployment, spending or Phase 2. Hosted scope and Windows redistribution scope are distinguished, neither cleared.
+
+---
+
 # Release hardening 002 · Draft PR #1
 
 **Hold release.** [PR #1](https://github.com/Vishnu5540/DocForge/pull/1) on codex/docforge-p0-p1 remains unmerged and undeployed. [Tested implementation 5371d3f07d6be9ced60fdf1b937d94b33be4407b](https://github.com/Vishnu5540/DocForge/commit/5371d3f07d6be9ced60fdf1b937d94b33be4407b) follows the previous evidence commit 4e9ab93. A documentation-only commit records the results. No Phase 2 work or runtime dependency changes.
