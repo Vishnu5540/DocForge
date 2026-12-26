@@ -1,34 +1,42 @@
 from pathlib import Path
 from tempfile import mkdtemp
-from threading import Lock,Timer
+from threading import Lock, Timer
 from shutil import rmtree
-from .config import TTL,OUTPUT
-from .errors import limit,require
+from .config import TTL, OUTPUT
+from .errors import limit, require
 
-guard=Lock()
-active={}
+guard = Lock()
+active = {}
+
 
 def discard(root):
     with guard:
-        if active.pop(root,None) is not None:
-            rmtree(root,ignore_errors=True)
+        if active.pop(root, None) is not None:
+            rmtree(root, ignore_errors=True)
+
 
 def reserve():
     with guard:
-        limit(len(active)<16 and sum(active.values())+OUTPUT<=3*OUTPUT)
-        root=Path(mkdtemp(prefix="docforge-"))
-        active[root]=OUTPUT
+        limit(len(active) < 16 and sum(active.values()) + OUTPUT <= 3 * OUTPUT)
+        root = Path(mkdtemp(prefix="docforge-"))
+        active[root] = OUTPUT
         return root
 
-def retain(root,items):
-    size=0
+
+def retain(root, items):
+    size = 0
     for item in items:
-        p=item.path
-        require(p.resolve().parent==root.resolve() and not p.is_symlink() and p.stat().st_size==item.size and p.suffix in (".xlsx",".csv"))
-        size+=item.size
-    limit(size<=OUTPUT)
+        p = item.path
+        require(
+            p.resolve().parent == root.resolve()
+            and not p.is_symlink()
+            and p.stat().st_size == item.size
+            and p.suffix in (".xlsx", ".csv")
+        )
+        size += item.size
+    limit(size <= OUTPUT)
     with guard:
-        active[root]=size
-    timer=Timer(TTL,discard,(root,))
-    timer.daemon=True
+        active[root] = size
+    timer = Timer(TTL, discard, (root,))
+    timer.daemon = True
     timer.start()
