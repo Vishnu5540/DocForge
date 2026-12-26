@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import io
+import json
 import re
 import tarfile
 from pathlib import Path
@@ -82,6 +83,9 @@ def notices(session, data, spec):
     total = 0
     texts = []
     readmes = []
+    candidates = Path("notices/streamlit/task003-candidates.txt")
+    investigate = spec in candidates.read_text().splitlines()
+    credits = set()
     with tarfile.open(fileobj=archive, mode="r|gz") as bundle:
         for index, item in enumerate(bundle):
             total += item.size
@@ -101,6 +105,16 @@ def notices(session, data, spec):
             is_readme = root_file and re.fullmatch(
                 r"readme(?:\.[\w.-]+)?", basename, re.IGNORECASE
             )
+            if investigate and item.size < 300000 and len(credits) < 20:
+                with bundle.extractfile(item) as source:
+                    lines = source.read().decode(errors="ignore").splitlines()
+                    for line in lines:
+                        if len(line) <= 250 and re.search(
+                            r"copyright|©|^\s*(?:\*|//)?\s*\(c\)|@author",
+                            line,
+                            re.IGNORECASE,
+                        ):
+                            credits.add(line.strip())
             if not is_notice and not is_readme:
                 continue
             if item.size > 512000 or len(texts) + len(readmes) > 25:
@@ -114,6 +128,16 @@ def notices(session, data, spec):
                 and b"copyright" in body.lower()
             ):
                 readmes.append(item.name.encode() + b"\n\n" + body)
+    if investigate:
+        record = [
+            spec,
+            data.get("author"),
+            data.get("repository"),
+            data.get("gitHead"),
+            sorted(credits)[:12],
+            dist["integrity"],
+        ]
+        print("PROVENANCE", json.dumps(record))
     if not texts:
         upstream = source_license(session, data, spec)
         if upstream == "UPSTREAM":
