@@ -2,12 +2,14 @@
 
 import json
 import re
+import tarfile
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import quote
 
 import requests
+from notice_texts import notices
 
 local = threading.local()
 
@@ -27,16 +29,21 @@ def lookup(spec):
         value = data.get("license") or data.get("licenses")
         if isinstance(value, dict):
             value = value.get("type")
-        return str(value or "UNDECLARED")
-    except requests.RequestException:
-        return "UNAVAILABLE"
+        return str(value or "UNDECLARED"), notices(local.session, data, spec)
+    except (requests.RequestException, tarfile.TarError, EOFError):
+        return "UNAVAILABLE", "UNAVAILABLE"
 
 
 if __name__ == "__main__":
     specs = Path("notices/streamlit/packages.txt").read_text().splitlines()
     with ThreadPoolExecutor(max_workers=4) as pool:
         result = dict(zip(specs, pool.map(lookup, specs), strict=True))
-    for spec, value in result.items():
-        print("DECLARATION", json.dumps([spec, value]))
+    for spec, (value, status) in result.items():
+        print("DECLARATION", json.dumps([spec, value, status]))
+        if spec in {"khroma@2.1.0", "stack-trace@0.0.9", "mapbox-gl@1.13.3"}:
+            text = Path("wheel-review/frontend-texts") / (spec + ".txt")
+            if text.exists():
+                print("SPECIAL", spec, text.read_text(errors="replace")[:350])
     Path("wheel-review/frontend.json").write_text(json.dumps(result, indent=2))
-    assert "UNAVAILABLE" not in result.values()
+    pinned = json.loads(Path("notices/streamlit/declarations.json").read_text())
+    assert {k: pair[0] for k, pair in result.items()} == pinned
