@@ -40,6 +40,8 @@ def submit(files, specs, options, mode):
 
 
 def report(r):
+    if r.status == "partial":
+        st.warning("Partial batch. Review skipped files before using these rows.")
     for warning in r.warnings:
         st.text(warning)
     st.table([r.counts])

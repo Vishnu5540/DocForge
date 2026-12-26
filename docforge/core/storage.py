@@ -8,12 +8,31 @@ from .errors import limit, require
 
 guard = Lock()
 active = {}
+timers = {}
+
+
+def schedule(root, delay):
+    timer = Timer(delay, discard, (root,))
+    timer.daemon = True
+    timers[root] = timer
+    timer.start()
 
 
 def discard(root):
     with guard:
-        if active.pop(root, None) is not None:
-            rmtree(root, ignore_errors=True)
+        if root not in active:
+            return
+        timer = timers.pop(root, None)
+        if timer:
+            timer.cancel()
+        try:
+            rmtree(root)
+        except OSError:
+            if root.exists():
+                # A Windows download may hold the file open. Keep its reservation.
+                schedule(root, 30)
+                return
+        del active[root]
 
 
 def reserve():
@@ -40,7 +59,6 @@ def retain(root, items):
         size += item.size
     limit(size <= OUTPUT)
     with guard:
+        require(root in active and root not in timers)
         active[root] = size
-    timer = Timer(TTL, discard, (root,))
-    timer.daemon = True
-    timer.start()
+        schedule(root, TTL)

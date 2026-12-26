@@ -80,23 +80,38 @@ def collect():
             if not kind:
                 continue
             data = Path(dist.locate_file(item)).read_bytes()
+            if kind == "native" and name in runtime and suffix != ".pyd":
+                if ".cpython-" not in path.name:
+                    print("BINARY", name, path.name)
+            if kind == "frontend" and suffix not in (".js", ".css", ".mjs"):
+                print("ASSET", name, path.name)
             if kind == "notice":
                 dest = root / name / path
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(data)
                 if name in runtime:
                     print("TEXT", name, path.as_posix())
+                    for line in data.decode(errors="replace").splitlines():
+                        if re.search(
+                            r"GNU |GPL|copyleft|OpenBLAS|runtime exception|Mozilla Public",
+                            line,
+                            re.IGNORECASE,
+                        ):
+                            print("CHECK", name, line.strip()[:130])
             if kind == "frontend" and suffix in (".js", ".mjs", ".css"):
                 comments = re.findall(
-                    rb"/\*(?:!|[^*]{0,100}@license).*?\*/", data, re.S
+                    rb"/\*(?:!|[^*]{0,100}@license).*?\*/", data, re.DOTALL
                 )
                 if comments:
+                    print("CREDITS", name, path.name, len(comments))
                     dest = root / name / (path.as_posix() + ".credits.txt")
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     dest.write_bytes(b"\n".join(comments))
             row["files"].append(
                 [kind, path.as_posix(), hashlib.sha256(data).hexdigest()]
             )
+        if name == "streamlit":
+            print("DIST", [str(p) for p in dist.files if ".dist-info/" in str(p)])
         print("PACKAGE", name, dist.version, notices, native, web)
         if not license_text or re.search(r"\bA?GPL\b", license_text, re.IGNORECASE):
             issues.append(name)

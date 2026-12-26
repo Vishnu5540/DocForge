@@ -1,5 +1,5 @@
 from datetime import datetime
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, DecimalException, InvalidOperation
 
 from docforge.core.errors import require
 
@@ -41,8 +41,10 @@ def process(tables, names, o, r, write):
             and type(b) in (int, float, str)
         ):
             try:
-                return abs(Decimal(str(a)) - Decimal(str(b))) <= tol
-            except InvalidOperation:
+                x, y = Decimal(str(a)), Decimal(str(b))
+                if x.is_finite() and y.is_finite():
+                    return abs(x - y) <= tol
+            except DecimalException:
                 pass
         return type(a) == type(b) and a == b
 
@@ -108,6 +110,8 @@ def process(tables, names, o, r, write):
     for pair in stats.items():
         write("Overview", pair)
     if stats["duplicates"]:
+        for key in ("Added", "Removed", "Modified", "Unchanged"):
+            del stats[key]
         r.status = "rejected"
         r.warnings.append(
             "Duplicate keys found. Add another key column before exporting."

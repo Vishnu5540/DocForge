@@ -174,13 +174,12 @@ def execute(files, sources, options, mode):
             ValidationError,
             ValueError,
             KeyError,
-            UnicodeError,
             csv.Error,
             BadZipFile,
             ParseError,
             DefusedXmlException,
             EOFError,
-            OSError,
+            IndexError,
         ) as exc:
             reason = (
                 str(exc)

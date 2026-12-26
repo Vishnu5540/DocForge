@@ -16,6 +16,7 @@ def process(tables, names, o, r, write):
                 "Combined", [record.get(k) for k in names] + [t.file.name, t.sheet, n]
             )
     write("Summary", ["Measure", "Count"])
+    write("Summary", ["Status", r.status])
     for pair in r.counts.items():
         write("Summary", pair)
     write("Issues", ["Skipped files"])

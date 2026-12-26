@@ -11,6 +11,8 @@ from .errors import limit, require
 def workbook(path, budget):
     from openpyxl.utils import range_boundaries
 
+    with path.open("rb") as raw:
+        require(raw.read(4) == b"PK\x03\x04", "Export a fresh XLSX workbook.")
     with ZipFile(path) as z:
         names = set()
         total = 0
@@ -47,7 +49,8 @@ def workbook(path, budget):
             require(size == entry.file_size)
             if entry.is_dir():
                 continue
-            previous_row = 0
+            previous_row = column = 0
+            cell_row = None
             with z.open(entry) as stream:
                 for _, e in iterparse(stream, events=("end",), forbid_dtd=True):
                     tag = e.tag.split("}")[-1]
@@ -57,14 +60,25 @@ def workbook(path, budget):
                         and "macro" not in e.get("ContentType", "").lower(),
                         "Remove formulas, links, merged cells and active content. Paste values into a fresh workbook.",
                     )
-                    if tag in ("dimension", "c") and (
-                        ref := e.get("ref" if tag == "dimension" else "r")
-                    ):
-                        a, b, c, d = range_boundaries(ref)
+                    if tag == "dimension" and e.get("ref"):
+                        a, b, c, d = range_boundaries(e.get("ref"))
+                        require(all((a, b, c, d)))
                         require(1 <= a <= c <= COLS and 1 <= b <= d <= ROWS + 100)
+                    if tag == "c":
+                        ref = e.get("r")
+                        if ref:
+                            require(re.fullmatch(r"[A-Za-z]{1,3}[1-9][0-9]{0,6}", ref))
+                            x, y, _, _ = range_boundaries(ref)
+                            require(x > column and cell_row in (None, y))
+                            column, cell_row = x, y
+                        else:
+                            column += 1
+                        limit(column <= COLS)
                     if tag == "row":
                         row = int(e.get("r", previous_row + 1))
                         limit(previous_row < row <= ROWS + 100)
+                        require(cell_row in (None, row))
                         previous_row = row
+                        column, cell_row = 0, None
                     e.clear()
         require({"[content_types].xml", "xl/workbook.xml", "_rels/.rels"} <= names)

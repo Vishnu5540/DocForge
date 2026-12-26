@@ -181,3 +181,64 @@ def test_capacity(batch):
     assert b["Combined"].max_row == (56 if batch else 100001)
     b.close()
     storage.discard(r.artifacts[0].path.parent)
+
+
+@pytest.mark.parametrize("bad_ref", ["A3", "B4", "A0", "A1:B2", "ZZ1"])
+def test_corrupt_cell_address(tmp_path, bad_ref):
+    output = BytesIO()
+    with ZipFile(BytesIO(excel())) as src, ZipFile(output, "w") as dst:
+        for name in src.namelist():
+            data = src.read(name)
+            if name.endswith("sheet2.xml"):
+                assert b'r="B3"' in data
+                data = data.replace(b'r="B3"', f'r="{bad_ref}"'.encode())
+            dst.writestr(name, data)
+    with pytest.raises(ValidationError):
+        direct(tmp_path, [output.getvalue()], sources=[Source("Sales", 2)])
+
+
+@pytest.mark.parametrize("side", [0, 1])
+def test_normalized_duplicate_no_totals(tmp_path, side):
+    data = ["id,k,x\n001,A,2", "id,k,x\n001,A,1"]
+    data[side] += "\n 001 ,a,3"
+    opts = Compare(("id", "k"), trim=True, fold=True, normalize_keys=True)
+    for mode in ("preview", "process"):
+        r = direct(tmp_path, data, opts, mode=mode)
+        assert r.status == "rejected" and not r.artifacts
+        assert r.counts["duplicates"] == 1 and "Modified" not in r.counts
+
+
+def test_partial_is_explicit(tmp_path):
+    bad = "a,b\n1,2\n3"
+    valid = 'a,b\n001,"two\nlines"'
+    with pytest.raises(ValidationError):
+        direct(tmp_path, [valid, bad])
+    with pytest.raises(ValidationError):
+        direct(tmp_path, [bad], Combine(partial=True))
+    r = direct(tmp_path, [bad, valid], Combine(partial=True, csv=True))
+    assert all("_partial." in a.path.name for a in r.artifacts)
+    book = reopen(r)
+    assert book["Summary"]["B2"].value == "partial"
+    assert book["Combined"]["B2"].value == "two\nlines"
+    assert book["Combined"].max_row == 2 and r.counts["rows"] == 1
+    assert "0.csv" in book["Issues"]["A2"].value
+
+
+def test_literal_exports(tmp_path):
+    a = "id,x\n01,\ufeff=1\n02,\u200b+2\n03, @name"
+    r = direct(tmp_path, [a], Combine(csv=True))
+    assert r.counts["escaped"] == 3
+    assert "'\ufeff=1" in r.artifacts[1].path.read_text(encoding="utf-8-sig")
+    r = direct(tmp_path, [a], Clean(("x",), trim=True))
+    assert reopen(r)["Cleaned"]["B4"].data_type == "s"
+    r = direct(tmp_path, [a, "id,x\n01,=3"], Compare(("id",)))
+    assert reopen(r)["Modified"]["F2"].data_type == "s"
+
+
+def test_tiny_decimal_and_nonfinite_text(tmp_path):
+    value = "0.00000000000100"
+    r = direct(tmp_path, ["x\n" + value], Clean(("x",), decimal="."))
+    assert reopen(r)["Cleaned"]["A2"].value == value
+    data = ["id,x\n1,NaN\n2,1e999999999", "id,x\n1,NaN\n2,2"]
+    r = direct(tmp_path, data, Compare(("id",), tolerance="0.01"))
+    assert r.counts["Modified"] == r.counts["Unchanged"] == 1

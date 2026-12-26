@@ -13,6 +13,8 @@ def export(root, title, result, preview, include_csv):
     import openpyxl
     import xlsxwriter
 
+    if result.status == "partial":
+        title += "_partial"
     path = root / ("docforge_" + title + ".xlsx")
     sheets = {}
     counts = {}
@@ -65,7 +67,9 @@ def export(root, title, result, preview, include_csv):
                     if name == "Modified" and j >= 3
                     else None
                 )
-                if isinstance(v, Decimal) or type(v) is int and abs(v) >= 10**15:
+                if isinstance(v, Decimal):
+                    v = format(v, "f")
+                if type(v) is int and abs(v) >= 10**15:
                     v = str(v)
                 if isinstance(v, str):
                     require(ws.write_string(i, j, v, style) == 0, "Shorten long cells.")
@@ -74,7 +78,9 @@ def export(root, title, result, preview, include_csv):
                         and name == "Combined"
                         and (
                             v.startswith(("\t", "\r", "\n"))
-                            or v.lstrip().startswith(("=", "+", "-", "@"))
+                            or v.lstrip(" \t\r\n\ufeff\u200b")
+                            .lstrip()
+                            .startswith(("=", "+", "-", "@"))
                         )
                     ):
                         result.counts["escaped"] += 1
