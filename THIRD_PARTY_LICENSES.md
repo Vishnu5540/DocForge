@@ -74,3 +74,4 @@ Package | Version | Declared license
 [websockets](https://pypi.org/project/websockets/17.4/) | 17.4 | BSD-3-Clause
 [wheel](https://pypi.org/project/wheel/0.48.0/) | 0.48.0 | MIT
 [xlsxwriter](https://pypi.org/project/xlsxwriter/3.3.7/) | 3.3.7 | BSD-2-Clause
+[colorama](https://pypi.org/project/colorama/0.4.6/) | 0.4.6 | BSD (Windows development only)

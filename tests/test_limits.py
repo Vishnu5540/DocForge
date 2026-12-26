@@ -87,3 +87,43 @@ def test_business_jobs():
                 assert result.counts["changes"] == 10000 and result.warnings
         finally:
             storage.discard(result.artifacts[0].path.parent)
+
+
+def test_hostile_xml(tmp_path):
+    from defusedxml.common import DTDForbidden
+
+    path = tmp_path / "bad.xlsx"
+    with ZipFile(path, "w") as z:
+        z.writestr("xl/workbook.xml", "<!DOCTYPE root><root/>")
+    with pytest.raises(DTDForbidden):
+        workbook(path, [0])
+    for xml in (
+        '<Relationship TargetMode="External"/>',
+        '<dimension ref="A1:ZZ999999"/>',
+        '<sheetData><row r="2"/><row r="1"/></sheetData>',
+    ):
+        with ZipFile(path, "w") as z:
+            z.writestr("xl/workbook.xml", xml)
+            z.writestr("_rels/.rels", "<Relationships/>")
+            z.writestr("[Content_Types].xml", "<Types/>")
+        with pytest.raises(ValidationError):
+            workbook(path, [0])
+
+
+def test_source_and_option_invalidation():
+    from docforge.core.session import invalidate
+
+    data = [("source.csv", io.BytesIO(b"a\n1"))]
+    left = {"signature": "a", "result": jobs.run(data, [Source()], Clean())}
+    right = {"signature": "b", "result": jobs.run(data, [Source()], Combine())}
+    a = left["result"].artifacts[0].path
+    b = right["result"].artifacts[0].path
+    try:
+        assert a.parent != b.parent
+        invalidate(left, "changed")
+        assert not a.exists() and b.exists()
+        invalidate(right, "b")
+        assert right["result"].artifacts[0].path.exists()
+    finally:
+        invalidate(left, None)
+        invalidate(right, None)
