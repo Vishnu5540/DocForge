@@ -48,6 +48,18 @@ jobs:
       - name: Notices
         if: always()
         run: python scripts/check_licenses.py
+      - name: Preserve third-party notices
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: wheel-review-${{ runner.os }}
+          path: wheel-review/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7
+      - name: Stable Pillow wheels on public PyPI
+        if: always()
+        run: python -m pip index versions Pillow --only-binary=:all:
       - name: Runtime audit
         if: always()
         run: python -m pip_audit -r requirements.txt
