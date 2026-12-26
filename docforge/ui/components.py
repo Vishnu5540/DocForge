@@ -144,6 +144,7 @@ def workspace(tool, options):
     report(info)
     labels = {}
     valid = True
+    schemas = []
     for item in info.preview:
         i = item["id"]
         with st.expander(
@@ -163,13 +164,19 @@ def workspace(tool, options):
                     )
                     for j, v in enumerate(mapped)
                 ]
-            st.text(" → ".join(mapped))
+            st.text("Output columns · " + " | ".join(mapped))
+            schemas.append(set(map(norm, mapped)))
             specs[i] = replace(specs[i], mapping=tuple(mapped))
             if not all(map(norm, mapped)) or len(set(map(norm, mapped))) != len(mapped):
                 valid = False
             for k in mapped:
                 labels.setdefault(norm(k), k)
-    opts = options(list(labels.values()), partial)
+    common = set.intersection(*schemas)
+    available = [v for k, v in labels.items() if not pair or k in common]
+    opts = options(available, partial)
+    if multi and not opts.union and any(s != common for s in schemas):
+        valid = False
+        st.warning("Map differing columns or choose union to include every column.")
     signature = repr((identity, specs, opts))
     if state.get("signature") != signature:
         state.pop("review", None)

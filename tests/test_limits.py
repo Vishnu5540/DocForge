@@ -20,12 +20,12 @@ def test_expiry_and_escape(tmp_path, monkeypatch):
             storage.retain(root, [Artifact(other, 1, "text/csv")])
         monkeypatch.setattr(storage, "OUTPUT", 0)
         item = root / "local.csv"
-        item.write_bytes(b"x")
+        item.write_bytes(b"\xef\xbb\xbf")
         with pytest.raises(ResourceLimitError):
-            storage.retain(root, [Artifact(item, 1, "text/csv")])
-        monkeypatch.setattr(storage, "OUTPUT", 1)
+            storage.retain(root, [Artifact(item, 3, "text/csv")])
+        monkeypatch.setattr(storage, "OUTPUT", 3)
         monkeypatch.setattr(storage, "TTL", 0.02)
-        storage.retain(root, [Artifact(item, 1, "text/csv")])
+        storage.retain(root, [Artifact(item, 3, "text/csv")])
         for _ in range(100):
             if not root.exists():
                 break
@@ -66,3 +66,24 @@ def test_preview():
     opts = Compare(("id",), trim=True, fold=True)
     r = jobs.run(data, [Source()] * 2, opts, "preview")
     assert r.counts["Unchanged"] == 2 and not r.artifacts
+
+
+@pytest.mark.resource
+def test_business_jobs():
+    from scripts.generate_fixtures import sample
+
+    files = [("before.csv", sample(10000))]
+    for opts in (Clean(("Team",), trim=True), Compare(("ID",))):
+        if isinstance(opts, Compare):
+            files.append(("after.csv", sample(10000, True)))
+        result = jobs.run(files, [Source()] * len(files), opts)
+        print(type(opts).__name__, result.metrics)
+        assert result.status == "success"
+        try:
+            if isinstance(opts, Compare):
+                assert result.counts["Modified"] == 1000
+                assert result.counts["Unchanged"] == 9000
+            else:
+                assert result.counts["changes"] == 10000 and result.warnings
+        finally:
+            storage.discard(result.artifacts[0].path.parent)

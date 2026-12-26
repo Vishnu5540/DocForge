@@ -33,6 +33,7 @@ def export(root, title, result, preview, include_csv):
                 {"bold": True, "font_color": "white", "bg_color": "#192D52"}
             )
             changed = book.add_format({"bg_color": "#FFE6A0"})
+            blank = book.add_format({})
             dates = book.add_format({"num_format": "yyyy-mm-dd hh:mm:ss.000"})
             if include_csv:
                 target = path.with_suffix(".csv")
@@ -79,6 +80,8 @@ def export(root, title, result, preview, include_csv):
                         result.counts["escaped"] += 1
                         v = "'" + v
                 else:
+                    if v is None and not j:
+                        style = blank
                     if isinstance(v, (date, time, timedelta)):
                         style = dates
                     require(ws.write(i, j, v, style) == 0)

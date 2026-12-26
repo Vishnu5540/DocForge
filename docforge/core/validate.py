@@ -47,6 +47,7 @@ def workbook(path, budget):
             require(size == entry.file_size)
             if entry.is_dir():
                 continue
+            previous_row = 0
             with z.open(entry) as stream:
                 for _, e in iterparse(stream, events=("end",), forbid_dtd=True):
                     tag = e.tag.split("}")[-1]
@@ -62,6 +63,8 @@ def workbook(path, budget):
                         a, b, c, d = range_boundaries(ref)
                         require(1 <= a <= c <= COLS and 1 <= b <= d <= ROWS + 100)
                     if tag == "row":
-                        limit(1 <= int(e.get("r", "1")) <= ROWS + 100)
+                        row = int(e.get("r", previous_row + 1))
+                        limit(previous_row < row <= ROWS + 100)
+                        previous_row = row
                     e.clear()
         require({"[content_types].xml", "xl/workbook.xml", "_rels/.rels"} <= names)

@@ -34,6 +34,9 @@ def retain(root, items):
             and p.stat().st_size == item.size
             and p.suffix in (".xlsx", ".csv")
         )
+        with p.open("rb") as stream:
+            magic = b"PK\x03\x04" if p.suffix == ".xlsx" else b"\xef\xbb\xbf"
+            require(stream.read(len(magic)) == magic)
         size += item.size
     limit(size <= OUTPUT)
     with guard:
